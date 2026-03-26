@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e31837;
+            --secondary: #1a1a2e;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--secondary);
+            color: var(--white);
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar h1 {
+            font-size: 22px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar h1 span {
+            color: var(--primary);
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header h2 {
+            font-size: 28px;
+            color: var(--secondary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-card i {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        /* Tables */
+        .data-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .data-card h3 {
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #777;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f9f9f9;
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #e6fffa;
+            color: #38b2ac;
+        }
+
+        .badge-warning {
+            background: #fffaf0;
+            color: #dd6b20;
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h1>Fly<span>Premium</span></h1>
+        <a th:href="@{/admin/home}" class="nav-item active"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a th:href="@{/admin/flights}" class="nav-item"><i class="fas fa-plane"></i> Flights</a>
+        <a th:href="@{/admin/passengers}" class="nav-item"><i class="fas fa-ticket-alt"></i> Bookings</a>
+        <a th:href="@{/home}" class="nav-item"><i class="fas fa-home"></i> View Site</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <h2>HUTECH Admin Dashboard</h2>
+            <div class="date-now" th:text="${#temporals.format(#temporals.createNow(), 'dd MMMM yyyy')}">25 March 2026
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-sack-dollar"></i>
+                <div class="value"
+                    th:text="${#numbers.formatDecimal(totalRevenue ?: 0, 0, 'COMMA', 0, 'POINT') + ' VND'}">125,000,000
+                    VND</div>
+                <div class="label">Total Revenue</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clipboard-check"></i>
+                <div class="value" th:text="${totalBookings ?: 0}">450</div>
+                <div class="label">Total Bookings</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-paper-plane"></i>
+                <div class="value" th:text="${activeFlights ?: 0}">12</div>
+                <div class="label">Active Flights</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="value" th:text="${totalUsers ?: 0}">1,200</div>
+                <div class="label">Registered Users</div>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <h3>Flight Performance (Load Factor)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Flight</th>
+                        <th>Route</th>
+                        <th>Departure</th>
+                        <th>Sold / Total</th>
+                        <th>Load Factor</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="f : ${flightStats}">
+                        <td th:text="${f.flightNumber}">VJ120</td>
+                        <td
+                            th:text="${f.route.departureAirport.airportCode + '-' + f.route.arrivalAirport.airportCode}">
+                            SGN-HAN</td>
+                        <td th:text="${#temporals.format(f.departureTime, 'HH:mm dd/MM')}">08:00 26/03</td>
+                        <td th:text="${f.sold + ' / ' + f.total}">120 / 180</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill"
+                                    th:style="|width: ${(f.total > 0 ? (f.sold * 100.0 / f.total) : 0)}%|"></div>
+                            </div>
+                            <span
+                                th:text="${#numbers.formatDecimal(f.total > 0 ? (f.sold * 100.0 / f.total) : 0, 0, 1) + '%'}">0%</span>
+                        </td>
+                        <td><span class="badge badge-success" th:text="${f.status}">Scheduled</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="data-card">
+            <h3>Recent Audit Logs</h3>
+            <table class="audit-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Action</th>
+                        <th>Admin</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="log : ${recentLogs}">
+                        <td th:text="${#temporals.format(log.createdAt, 'HH:mm dd/MM')}">10:30 25/03</td>
+                        <td><span class="badge badge-warning" th:text="${log.action}">UPDATE</span></td>
+                        <td th:text="${log.user != null ? log.user.username : 'System'}">admin</td>
+                        <td th:text="${log.details}">Changed VJ120 status to Delayed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+</body>
+
+</html>

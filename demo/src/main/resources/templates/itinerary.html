@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Itinerary | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e31837;
+            --secondary: #1a1a2e;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: #2d3436; }
+
+        .container { max-width: 800px; margin: 50px auto; padding: 0 20px; }
+
+        .ticket {
+            background: var(--white);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .ticket-header {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ticket-body { padding: 40px; position: relative; }
+        .ticket-body::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 2px;
+            border-top: 2px dashed #dfe6e9;
+        }
+
+        .itinerary-row { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .info-group { display: flex; flex-direction: column; gap: 5px; }
+        .label { font-size: 12px; text-transform: uppercase; color: #636e72; font-weight: 600; letter-spacing: 1px; }
+        .value { font-size: 18px; font-weight: 700; color: var(--secondary); }
+
+        .status-badge {
+            background: #ffeaa7;
+            color: #d63031;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .qr-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #eee;
+        }
+
+        .qr-section img {
+            width: 120px;
+            height: 120px;
+        }
+
+        .actions { margin-top: 40px; display: flex; gap: 20px; }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            text-decoration: none;
+            font-size: 16px;
+        }
+        .btn-pay { background: var(--primary); color: var(--white); border: none; }
+        .btn-change { background: #dfe6e9; color: var(--secondary); border: none; }
+        .btn-pay:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(227, 24, 55, 0.3); }
+        .btn-change:hover { background: #b2bec3; }
+
+        .print-only { display: none; }
+        @media print {
+            .actions, header { display: none; }
+            body { background: white; }
+            .container { margin: 0; width: 100%; }
+            .ticket { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="font-size: 32px; color: var(--secondary);">Booking Confirmed!</h1>
+            <p style="color: #636e72;">Please review your itinerary before payment.</p>
+        </div>
+
+        <div th:each="ticket : ${booking.tickets}" class="ticket" style="margin-bottom: 30px;">
+            <div class="ticket-header">
+                <div>
+                    <div style="font-size: 20px; font-weight: 700; letter-spacing: 1px;">Fly<span>Premium</span></div>
+                    <div style="font-size: 12px; opacity: 0.7;">Booking ID: #<span th:text="${booking.bookingId}">12345</span></div>
+                </div>
+                <div class="status-badge" th:text="${booking.paymentStatus}">UNPAID</div>
+            </div>
+
+            <div class="ticket-body">
+                <div class="itinerary-row">
+                    <div class="info-group">
+                        <div class="label">Passenger</div>
+                        <div class="value" th:text="${ticket.passengerName}">John Doe</div>
+                    </div>
+                    <div class="info-group" style="text-align: right">
+                        <div class="label">Passport</div>
+                        <div class="value" th:text="${ticket.passportNumber}">A1234567</div>
+                    </div>
+                </div>
+
+                <div class="itinerary-row" style="margin-top: 60px;">
+                    <div class="info-group">
+                        <div class="label">From</div>
+                        <div class="value" th:text="${ticket.flight.route.departureAirport.city}">SGN</div>
+                        <div style="font-size: 12px; color: #636e72;" th:text="${#temporals.format(ticket.flight.departureTime, 'HH:mm - dd MMM')}">08:00 - 01 Apr</div>
+                    </div>
+                    <div th:if="${ticket.flight.route.departureAirport.city != ticket.flight.route.arrivalAirport.city}" 
+                         style="font-size: 32px; align-self: center; opacity: 0.2;">✈</div>
+                    <div class="info-group" style="text-align: right">
+                        <div class="label">To</div>
+                        <div class="value" th:text="${ticket.flight.route.arrivalAirport.city}">HAN</div>
+                        <div style="font-size: 12px; color: #636e72;" th:text="${#temporals.format(ticket.flight.arrivalTime, 'HH:mm - dd MMM')}">10:10 - 01 Apr</div>
+                    </div>
+                </div>
+
+                <div class="itinerary-row" style="margin-top: 40px; border-top: 1px solid #f1f1f1; padding-top: 20px;">
+                    <div class="info-group">
+                        <div class="label">Seat</div>
+                        <div class="value" th:text="${ticket.seatNumber ?: 'Auto'}">Window</div>
+                        <div class="label" style="margin-top: 10px;">Flight Type</div>
+                        <div class="badge badge-success" style="background: #e6f7ff; color: #1890ff; padding: 2px 8px; border-radius: 4px; font-size: 10px;"
+                             th:text="${@flightService.getFlightType(ticket.flight)}">Domestic</div>
+                    </div>
+                    <div class="qr-section">
+                        <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=B' + ${booking.bookingId} + '-' + ${ticket.ticketId}" alt="QR Ticket">
+                        <span style="font-size: 10px; color: #999;">Scan for Boarding</span>
+                    </div>
+                    <div class="info-group" style="text-align: right">
+                        <div class="label">Class</div>
+                        <div class="value" th:text="${ticket.ticketClass}">Eco</div>
+                        
+                        <div class="label" style="margin-top: 10px;">Price</div>
+                        <div class="value" style="color: var(--primary);" th:text="${#numbers.formatDecimal(ticket.price, 0, 'COMMA', 0, 'POINT') + ' VND'}">1,200,000 VND</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total Section -->
+        <div class="ticket" style="padding: 20px; text-align: right; background: #f8f9fa;">
+            <div class="label">Grand Total</div>
+            <div class="value" style="font-size: 24px; color: var(--primary);" th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT') + ' VND'}">2,400,000 VND</div>
+        </div>
+
+        <div class="actions">
+            <form th:action="@{/booking/cancel}" method="post" style="flex: 1;" th:if="${booking.status != 'Cancelled'}">
+                <input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+                <button type="submit" class="btn btn-change" style="width: 100%;" 
+                        onclick="return confirm('Refund policy:\n- >24h: 90% Refund\n- 2h-24h: 50% Refund\n- <2h: No Refund\nAre you sure?')">Cancel & Refund</button>
+            </form>
+            <button onclick="window.print()" class="btn btn-change">Print Ticket</button>
+            <form th:action="@{/booking/payment}" method="post" style="flex: 1;" th:if="${booking.paymentStatus == 'UNPAID' && booking.status == 'Pending'}">
+                <input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+                <button type="submit" class="btn btn-pay" style="width: 100%;">Select Payment Method</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

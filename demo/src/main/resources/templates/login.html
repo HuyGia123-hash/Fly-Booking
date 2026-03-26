@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập - VietJet System</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; border-top: 5px solid #e31837; }
+        .logo-text { color: #e31837; font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 16px; }
+        input:focus { border-color: #e31837; outline: none; box-shadow: 0 0 5px rgba(227, 24, 55, 0.2); }
+        .btn-login { width: 100%; padding: 12px; background-color: #e31837; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s; }
+        .btn-login:hover { background-color: #b3132b; }
+        .error-msg { color: #d9534f; background-color: #f2dede; border: 1px solid #ebccd1; padding: 10px; border-radius: 5px; margin-bottom: 20px; text-align: center; font-size: 14px; }
+        .footer-links { text-align: center; margin-top: 20px; font-size: 14px; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-text">VIETJET AIRLINES</div>
+        
+        <div th:if="${param.error}" class="error-msg">
+            Tên đăng nhập hoặc mật khẩu không chính xác!
+        </div>
+
+        <div th:if="${param.unauthorized}" class="error-msg" style="color: #856404; background-color: #fff3cd; border-color: #ffeeba;">
+            Chưa đăng nhập mà đòi truy cập
+        </div>
+
+        <div th:if="${param.logout}" style="color: #3c763d; background-color: #dff0d8; padding: 10px; margin-bottom: 20px; text-align: center; border-radius: 5px;">
+            Bạn đã đăng xuất thành công.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="username">Tên đăng nhập</label>
+                <input type="text" id="username" name="username" placeholder="Nhập username của bạn" required autofocus />
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" name="password" placeholder="Nhập mật khẩu" required />
+            </div>
+
+            <button type="submit" class="btn-login">ĐĂNG NHẬP</button>
+        </form>
+
+        <div class="footer-links">
+            Chưa có tài khoản? <a th:href="@{/register}">Đăng ký ngay</a>
+        </div>
+    </div>
+
+</body>
+</html>

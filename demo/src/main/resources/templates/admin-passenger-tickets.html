@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Passenger Tickets | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e31837;
+            --secondary: #1a1a2e;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border: #e9edf0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); }
+
+        header {
+            padding: 20px 50px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 16px;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; color: var(--secondary); text-decoration: none; }
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { color: var(--text-main); text-decoration: none; font-weight: 600; }
+        .nav-links a:hover { color: var(--primary); }
+
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        h1 { margin-bottom: 20px; font-size: 28px; color: var(--secondary); }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .subtitle { color: var(--text-light); font-weight: 700; }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .trip-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .trip-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+        .booking-id { font-weight: 800; color: var(--text-light); font-size: 13px; }
+
+        .status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+            width: fit-content;
+        }
+        .status-paid { background: #dff9fb; color: #0984e3; }
+        .status-unpaid { background: #ffeaa7; color: #d63031; }
+
+        .flight-line {
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .route-text { font-weight: 800; font-size: 16px; }
+        .date-text { font-size: 12px; color: var(--text-light); font-weight: 700; margin-top: 4px; }
+        .detail { color: var(--text-light); font-weight: 700; font-size: 12px; }
+
+        .btn {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            transition: 0.25s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(227, 24, 55, 0.2); }
+
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--secondary); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        .empty { padding: 30px 0; text-align: center; color: var(--text-light); font-weight: 700; }
+    </style>
+</head>
+<body>
+<header>
+    <a th:href="@{/admin/home}" class="logo">Fly<span>Premium</span></a>
+    <div class="nav-links">
+        <a th:href="@{/admin/home}">Dashboard</a>
+        <a th:href="@{/admin/passengers}">Passengers</a>
+        <a th:href="@{/admin/flights}">Flights</a>
+        <a th:href="@{/admin/complaints}">Complaints</a>
+        <a th:href="@{/admin/crew-schedule}">Crew Schedule</a>
+        <a th:href="@{/logout}" style="color: var(--primary);">Logout</a>
+    </div>
+</header>
+
+<div class="container">
+    <div class="topbar">
+        <div>
+            <h1 style="margin-bottom: 6px;">Lịch vé của hành khách</h1>
+            <div class="subtitle">
+                <span th:text="${passenger.username}">username</span>
+                - <span th:text="${passenger.fullName}">Full name</span>
+            </div>
+        </div>
+        <a th:href="@{/admin/passengers}" class="btn btn-outline">Back</a>
+    </div>
+
+    <div class="card">
+        <div th:if="${bookings == null || bookings.isEmpty()}" class="empty">
+            Passenger has no bookings yet.
+        </div>
+
+        <div th:if="${bookings != null && !bookings.isEmpty()}">
+            <div th:each="booking : ${bookings}" class="trip-card">
+                <div class="trip-top">
+                    <div>
+                        <div class="booking-id" th:text="'#' + ${booking.bookingId}">#123</div>
+                        <div class="detail" th:text="'Status: ' + ${booking.status}">Status</div>
+                        <div class="detail" th:text="'Total: ' + (${booking.totalAmount != null ? booking.totalAmount : 0})">Total</div>
+                    </div>
+                    <div th:class="${booking.paymentStatus == 'Paid' ? 'status status-paid' : 'status status-unpaid'}"
+                         th:text="${booking.paymentStatus}">
+                        Unpaid
+                    </div>
+                </div>
+
+                <div class="flight-line">
+                    <div>
+                        <div class="route-text"
+                             th:text="${booking.tickets != null && !booking.tickets.isEmpty() && booking.tickets[0].flight != null && booking.tickets[0].flight.route != null && booking.tickets[0].flight.route.departureAirport != null && booking.tickets[0].flight.route.arrivalAirport != null ? booking.tickets[0].flight.route.departureAirport.city + ' → ' + booking.tickets[0].flight.route.arrivalAirport.city : 'No ticket route data'}">
+                            SGN → HAN
+                        </div>
+                        <div class="date-text"
+                             th:text="${booking.tickets != null && !booking.tickets.isEmpty() && booking.tickets[0].flight != null && booking.tickets[0].flight.departureTime != null ? #temporals.format(booking.tickets[0].flight.departureTime, 'dd MMM yyyy, HH:mm') : '-'}">
+                            01 Apr 2026, 08:00
+                        </div>
+                    </div>
+
+                    <div class="detail" th:if="${booking.tickets != null && !booking.tickets.isEmpty()}">
+                        Ticket: <span th:text="${booking.tickets.size()}">1</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

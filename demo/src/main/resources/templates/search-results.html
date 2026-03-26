@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Flight | Vietjet Style</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        :root {
+            --vj-red: #e31837;
+            --vj-yellow: #ffed00;
+            --vj-grey: #f4f4f4;
+            --vj-dark: #333;
+            --vj-blue: #00addc;
+            /* Fare Colors */
+            --eco: #61b329;
+            --deluxe: #f29400;
+            --skyboss: #e31837;
+            --business: #9b7d46;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background-color: #fff; color: var(--vj-dark); overflow-x: hidden; }
+
+        /* Top Bar */
+        .top-header {
+            background: var(--vj-red);
+            color: #fff;
+            padding: 10px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .vj-logo { height: 40px; }
+
+        .trip-header {
+            background: var(--vj-yellow);
+            padding: 15px 50px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .trip-summary { font-size: 14px; font-weight: bold; }
+        .route-info { display: flex; align-items: center; gap: 20px; font-size: 18px; }
+        .route-info i { color: var(--vj-red); }
+
+        /* Date Selector */
+        .date-selector {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .date-item {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            text-align: center;
+            border-right: 1px solid #eee;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .date-item.active { background: var(--vj-yellow); border-bottom: 4px solid var(--vj-red); }
+        .date-item .day { font-size: 12px; color: #777; }
+        .date-item .date { font-size: 14px; font-weight: bold; margin: 4px 0; }
+        .date-item .price { font-size: 12px; color: var(--vj-red); font-weight: bold; }
+
+        /* Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            padding: 20px 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Flight List Table */
+        .flight-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+        .table-header {
+            background: #eee;
+            display: grid;
+            grid-template-columns: 180px 1fr 120px 120px 120px 120px;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .th-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px; }
+        .th-cell.business { background: var(--business); }
+        .th-cell.skyboss { background: var(--skyboss); }
+        .th-cell.deluxe { background: var(--deluxe); }
+        .th-cell.eco { background: var(--eco); }
+
+        .flight-row {
+            display: grid;
+            grid-template-columns: 180px 1fr 120px 120px 120px 120px;
+            background: #fff;
+            border: 1px solid #eee;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .flight-info-cell {
+            padding: 15px;
+            background: var(--vj-yellow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .flight-number { font-size: 12px; color: var(--vj-red); font-weight: bold; }
+        .flight-times { font-size: 18px; font-weight: bold; margin: 5px 0; }
+        .flight-details { font-size: 10px; color: #555; }
+
+        .fare-cell {
+            border-left: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .fare-cell:hover { background: #f9f9f9; }
+        .fare-price { font-size: 16px; font-weight: bold; color: #333; }
+        .fare-unit { font-size: 10px; color: #777; margin-top: 2px; }
+        .sold-out { color: #ccc; font-style: italic; font-size: 14px; }
+
+        /* Reservation Sidebar */
+        .reservation-info {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .res-header { background: var(--vj-red); color: #fff; padding: 12px; font-weight: bold; }
+        .res-section { padding: 15px; border-bottom: 1px solid #eee; }
+        .res-title { font-size: 14px; font-weight: bold; margin-bottom: 8px; color: #555; }
+        .res-item { background: #f0f0f0; padding: 10px; border-radius: 4px; font-size: 13px; margin-bottom: 10px; }
+        .res-flight { font-size: 12px; line-height: 1.4; }
+        .res-total { background: var(--vj-red); color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+        .page-link {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            color: var(--vj-red);
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .page-link.active { background: var(--vj-red); color: #fff; border-color: var(--vj-red); }
+        .page-link:hover:not(.active) { background: #fee; }
+
+        .empty-state { text-align: center; padding: 50px; grid-column: span 2; }
+        
+        .fare-cell.active-selection {
+            background: var(--vj-yellow) !important;
+            border: 2px solid var(--vj-red);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        #continue-btn {
+            width: 100%;
+            background: var(--vj-yellow);
+            color: var(--vj-red);
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            border-radius: 4px;
+            transition: 0.3s;
+            opacity: 0.5;
+        }
+        #continue-btn:hover:not(:disabled) {
+            background: #fdd835;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header">
+        <img src="https://static.vietjetair.com/static/v2/images/logo.png" alt="Vietjet" class="vj-logo" onerror="this.src='/logo.png'">
+        <div style="font-size: 14px;">
+            <i class="fas fa-headset"></i> Support | <i class="fas fa-user-plus"></i> Sign up | <i class="fas fa-sign-in-alt"></i> Sign in
+        </div>
+    </div>
+
+    <div class="trip-header">
+        <div class="trip-summary">
+            <span th:text="${param.tripType != null ? param.tripType[0].toUpperCase() : 'ONE WAY'}">RETURN</span> | 
+            <span th:text="${(param.adults != null ? param.adults[0] : '1') + ' Adults'}">1 Adults</span>
+        </div>
+        <div class="route-info">
+            From <b th:text="${param.departure != null ? param.departure[0] : 'SGN'}">SGN</b> 
+            <i class="fas fa-exchange-alt"></i> 
+            To <b th:text="${param.arrival != null ? param.arrival[0] : 'HAN'}">HAN</b>
+        </div>
+    </div>
+
+    <div class="date-selector">
+        <!-- Mocking a few dates around the selected date -->
+        <div class="date-item" th:each="i : ${#numbers.sequence(-3, 3)}" 
+             th:with="d=${(param.date != null ? T(java.time.LocalDate).parse(param.date[0]) : T(java.time.LocalDate).now()).plusDays(i)}"
+             th:classappend="${i == 0} ? 'active' : ''"
+             th:data-date="${d}"
+             onclick="selectDate(this.getAttribute('data-date'))">
+             <div class="day" th:text="${#temporals.format(d, 'EEEE')}">Monday</div>
+            <div class="date" th:text="${#temporals.format(d, 'MMM d, yy')}">Mar 25, 26</div>
+            <div class="price">From 1,200k</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="flight-list">
+            <!-- Departure Section -->
+            <h3 style="margin-bottom: 10px; color: var(--vj-red);"><i class="fas fa-plane-departure"></i> DEPARTURE FLIGHT</h3>
+            <div class="table-header">
+                <div></div> <!-- Info -->
+                <div></div> <!-- Spacer -->
+                <div class="th-cell business">BUSINESS <i class="fas fa-plane"></i></div>
+                <div class="th-cell skyboss">skyBOSS <i class="fas fa-crown"></i></div>
+                <div class="th-cell deluxe">Deluxe <i class="fas fa-star"></i></div>
+                <div class="th-cell eco">Eco <i class="fas fa-leaf"></i></div>
+            </div>
+
+            <div th:if="${flights == null || flights.isEmpty()}" class="empty-state">
+                <i class="fas fa-plane-slash" style="font-size: 32px; color: #ccc;"></i>
+                <p>No departure flights found.</p>
+            </div>
+
+            <div th:each="flight : ${flights}" class="flight-row departure-leg">
+                <div class="flight-info-cell">
+                    <div class="flight-number" th:text="${flight.flightNumber}">VJ124</div>
+                    <div class="flight-times">
+                        <span th:text="${#temporals.format(flight.departureTime, 'HH:mm')}">06:05</span>
+                        <small style="font-size: 10px; vertical-align: middle;">to</small>
+                        <span th:text="${#temporals.format(flight.arrivalTime, 'HH:mm')}">08:15</span>
+                    </div>
+                    <div class="flight-details">
+                        <span th:text="${flight.airplane.model}">Airbus A321</span> • Direct
+                    </div>
+                </div>
+                <div style="background: #fff;"></div>
+                <th:block th:each="fare : ${ {'Business','SkyBoss','Deluxe','Eco'} }" 
+                     th:with="price=${fare == 'Business' ? flight.basePrice.add(new java.math.BigDecimal(3000000)) : (fare == 'SkyBoss' ? flight.basePrice.add(new java.math.BigDecimal(1500000)) : (fare == 'Deluxe' ? flight.basePrice.add(new java.math.BigDecimal(500000)) : flight.basePrice))}">
+                     
+                    <div th:if="${soldOutMap != null && soldOutMap[flight.flightId] == true}" class="fare-cell" style="cursor: not-allowed; background: #f9f9f9;">
+                        <span class="sold-out" style="color: #ccc; font-style: italic; font-size: 14px; text-transform: uppercase; font-weight: bold;">Hết vé</span>
+                    </div>
+
+                    <div th:unless="${soldOutMap != null && soldOutMap[flight.flightId] == true}" class="fare-cell" 
+                         th:data-leg="'departure'"
+                         th:data-flight-id="${flight.flightId}"
+                         th:data-flight-number="${flight.flightNumber}"
+                         th:data-time="${#temporals.format(flight.departureTime, 'HH:mm')}"
+                         th:data-fare="${fare}"
+                         th:data-price="${price}"
+                         onclick="selectFare(this, this.getAttribute('data-leg'), this.getAttribute('data-flight-id'), this.getAttribute('data-flight-number'), this.getAttribute('data-time'), this.getAttribute('data-fare'), Number(this.getAttribute('data-price')))">
+                        <span class="fare-price" th:text="${#numbers.formatDecimal(price, 0, 'COMMA', 0, 'POINT')}">1,990</span>
+                        <span class="fare-unit">000 VND</span>
+                    </div>
+                </th:block>
+            </div>
+
+            <!-- Return Section -->
+            <div th:if="${returnFlights != null}" style="margin-top: 40px;">
+                <h3 style="margin-bottom: 10px; color: var(--vj-red);"><i class="fas fa-plane-arrival"></i> RETURN FLIGHT</h3>
+                <div class="table-header">
+                    <div></div><div></div>
+                    <div class="th-cell business">BUSINESS</div><div class="th-cell skyboss">skyBOSS</div><div class="th-cell deluxe">Deluxe</div><div class="th-cell eco">Eco</div>
+                </div>
+                <div th:if="${returnFlights.isEmpty()}" class="empty-state">
+                    <p>No return flights found.</p>
+                </div>
+                <div th:each="flight : ${returnFlights}" class="flight-row return-leg">
+                    <div class="flight-info-cell">
+                        <div class="flight-number" th:text="${flight.flightNumber}">VJ125</div>
+                        <div class="flight-times" th:text="${#temporals.format(flight.departureTime, 'HH:mm') + ' - ' + #temporals.format(flight.arrivalTime, 'HH:mm')}">14:00 - 16:15</div>
+                        <div class="flight-details" th:text="${flight.airplane.model}">A321</div>
+                    </div>
+                    <div style="background: #fff;"></div>
+                    <th:block th:each="fare : ${ {'Business','SkyBoss','Deluxe','Eco'} }" 
+                         th:with="price=${fare == 'Business' ? flight.basePrice.add(new java.math.BigDecimal(3000000)) : (fare == 'SkyBoss' ? flight.basePrice.add(new java.math.BigDecimal(1500000)) : (fare == 'Deluxe' ? flight.basePrice.add(new java.math.BigDecimal(500000)) : flight.basePrice))}">
+                         
+                        <div th:if="${soldOutMap != null && soldOutMap[flight.flightId] == true}" class="fare-cell" style="cursor: not-allowed; background: #f9f9f9;">
+                            <span class="sold-out" style="color: #ccc; font-style: italic; font-size: 14px; text-transform: uppercase; font-weight: bold;">Hết vé</span>
+                        </div>
+                        
+                        <div th:unless="${soldOutMap != null && soldOutMap[flight.flightId] == true}" class="fare-cell" 
+                             th:data-leg="'return'"
+                             th:data-flight-id="${flight.flightId}"
+                             th:data-flight-number="${flight.flightNumber}"
+                             th:data-time="${#temporals.format(flight.departureTime, 'HH:mm')}"
+                             th:data-fare="${fare}"
+                             th:data-price="${price}"
+                             onclick="selectFare(this, this.getAttribute('data-leg'), this.getAttribute('data-flight-id'), this.getAttribute('data-flight-number'), this.getAttribute('data-time'), this.getAttribute('data-fare'), Number(this.getAttribute('data-price')))">
+                            <span class="fare-price" th:text="${#numbers.formatDecimal(price, 0, 'COMMA', 0, 'POINT')}">1,990</span>
+                            <span class="fare-unit">000 VND</span>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+
+            <!-- Pagination (if only one trip leg) -->
+            <div class="pagination" th:if="${returnFlights == null and flightPage != null and flightPage.totalPages > 1}">
+                <a th:if="${flightPage.hasPrevious()}" 
+                   th:href="@{/search(departure=${param.departure}, arrival=${param.arrival}, date=${param.date}, page=${flightPage.number - 1})}" 
+                   class="page-link"><i class="fas fa-chevron-left"></i> Previous</a>
+                
+                <a th:each="i : ${#numbers.sequence(0, flightPage.totalPages - 1)}"
+                   th:href="@{/search(departure=${param.departure}, arrival=${param.arrival}, date=${param.date}, page=${i})}"
+                   th:text="${i + 1}"
+                   class="page-link"
+                   th:classappend="${i == flightPage.number} ? 'active' : ''">1</a>
+
+                <a th:if="${flightPage.hasNext()}" 
+                   th:href="@{/search(departure=${param.departure}, arrival=${param.arrival}, date=${param.date}, page=${flightPage.number + 1})}" 
+                   class="page-link">Next <i class="fas fa-chevron-right"></i></a>
+            </div>
+        </div>
+
+        <aside class="reservation-sidebar">
+            <div class="reservation-info">
+                <div class="res-header">RESERVATION INFO</div>
+                <div class="res-section">
+                    <div class="res-title">Passenger information</div>
+                    <div class="res-item">1 Adults</div>
+                </div>
+                <div class="res-section">
+                    <div class="res-title">Departure flight</div>
+                    <div class="res-flight" id="res-flight-info">
+                        <b>Please select a flight</b>
+                    </div>
+                </div>
+                <div class="res-total">
+                    <span>Total</span>
+                    <span id="res-total-val">0 VND</span>
+                </div>
+                <!-- Missing Continue button added here -->
+                <button id="continue-btn" type="button" onclick="submitBooking()" disabled>Continue to Passenger Details</button>
+            </div>
+        </aside>
+    </div>
+
+    <form id="bookForm" th:action="@{/booking/details}" method="get" style="display: none;">
+        <input type="hidden" name="flightId" id="formFlightId">
+        <input type="hidden" name="seatFee" id="formSeatFee">
+    </form>
+
+    <script th:inline="javascript">
+        let selections = {
+            departure: null,
+            return: null
+        };
+
+        function selectDate(dateStr) {
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.set('date', dateStr);
+            window.location.search = urlParams.toString();
+        }
+
+        function selectFare(element, leg, flightId, flightNumber, time, fareType, price) {
+            // Remove previous selection for this leg
+            document.querySelectorAll(`.${leg}-leg .fare-cell`).forEach(c => c.classList.remove('active-selection'));
+            
+            // Highlight current selection
+            element.classList.add('active-selection');
+            
+            selections[leg] = { flightId, flightNumber, time, fareType, price };
+            
+            updateSidebar();
+        }
+
+        function updateSidebar() {
+            let html = '';
+            let total = 0;
+            
+            if (selections.departure) {
+                html += `<div class="res-item">
+                    <b>Departure: ${selections.departure.flightNumber}</b><br>
+                    ${selections.departure.time} | ${selections.departure.fareType}
+                </div>`;
+                total += selections.departure.price;
+            }
+            
+            if (selections.return) {
+                html += `<div class="res-item">
+                    <b>Return: ${selections.return.flightNumber}</b><br>
+                    ${selections.return.time} | ${selections.return.fareType}
+                </div>`;
+                total += selections.return.price;
+            }
+            
+            if (html === '') html = '<b>Please select a flight</b>';
+            
+            document.getElementById('res-flight-info').innerHTML = html;
+            document.getElementById('res-total-val').innerText = total.toLocaleString() + ' VND';
+            
+            // Enable Continue if Dep is selected (and Return if it's a return trip)
+            const isReturnTrip = /*[[${returnFlights != null}]]*/ false;
+            const canContinue = selections.departure && (!isReturnTrip || selections.return);
+            
+            const btn = document.getElementById('continue-btn');
+            btn.disabled = !canContinue;
+            btn.style.opacity = canContinue ? '1' : '0.5';
+        }
+
+        function submitBooking() {
+            const form = document.getElementById('bookForm');
+            document.getElementById('formFlightId').value = selections.departure.flightId;
+            document.getElementById('formSeatFee').value = getFee(selections.departure.fareType);
+            
+            if (selections.return) {
+                // For now, we'll pass returnFlightId as a hidden input
+                let retInput = document.createElement('input');
+                retInput.type = 'hidden';
+                retInput.name = 'returnFlightId';
+                retInput.value = selections.return.flightId;
+                form.appendChild(retInput);
+                
+                // Note: Simplified logic assumes same class/seat fee for both for now
+            }
+            
+            form.submit();
+        }
+        
+        function getFee(fareType) {
+            if (fareType === 'Eco') return 0;
+            if (fareType === 'Deluxe') return 500000;
+            if (fareType === 'SkyBoss') return 1500000;
+            if (fareType === 'Business') return 3000000;
+            return 0;
+        }
+    </script>
+</body>
+</html>

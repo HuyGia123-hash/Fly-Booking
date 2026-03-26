@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e31837;
+            --secondary: #1a1a2e;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border: #e9edf0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); }
+
+        header {
+            padding: 20px 50px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 16px;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; color: var(--secondary); text-decoration: none; }
+        .logo span { color: var(--primary); }
+        .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { color: var(--text-main); text-decoration: none; font-weight: 600; }
+        .nav-links a.active, .nav-links a:hover { color: var(--primary); }
+
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        h1 { margin-bottom: 8px; font-size: 30px; color: var(--secondary); }
+        .sub { color: var(--text-light); font-weight: 700; margin-bottom: 24px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .title { color: var(--text-light); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+        .value { font-size: 32px; font-weight: 800; margin-top: 8px; color: var(--secondary); }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .quick-links a {
+            display: block;
+            text-decoration: none;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            color: var(--secondary);
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .quick-links a:hover { border-color: var(--primary); color: var(--primary); }
+    </style>
+</head>
+<body>
+<header>
+    <a th:href="@{/admin/home}" class="logo">Fly<span>Premium</span></a>
+    <div class="nav-links">
+        <a th:href="@{/admin/home}" class="active">Dashboard</a>
+        <a th:href="@{/admin/passengers}">Passengers</a>
+        <a th:href="@{/admin/flights}">Flights</a>
+        <a th:href="@{/admin/complaints}">Complaints</a>
+        <a th:href="@{/admin/crew-schedule}">Crew Schedule</a>
+        <a th:href="@{/logout}" style="color: var(--primary);">Logout</a>
+    </div>
+</header>
+
+<div class="container">
+    <h1>Admin Dashboard</h1>
+    <div class="sub">Tổng quan nhanh dữ liệu vận hành.</div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="title">Passengers</div>
+            <div class="value" th:text="${passengerCount}">0</div>
+        </div>
+        <div class="card">
+            <div class="title">Flights</div>
+            <div class="value" th:text="${flightCount}">0</div>
+        </div>
+        <div class="card">
+            <div class="title">Complaints</div>
+            <div class="value" th:text="${complaintCount}">0</div>
+        </div>
+        <div class="card">
+            <div class="title">Crew Members</div>
+            <div class="value" th:text="${crewCount}">0</div>
+        </div>
+    </div>
+
+    <div class="quick-links">
+        <a th:href="@{/admin/passengers}">Manage passengers and tickets</a>
+        <a th:href="@{/admin/flights}">Manage flights and schedules</a>
+        <a th:href="@{/admin/complaints}">Review complaints</a>
+        <a th:href="@{/admin/crew-schedule}">Assign crew schedule</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied | FlyPremium</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 520px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        h1 { margin-top: 0; }
+        p { color: #636e72; line-height: 1.5; }
+        a {
+            display: inline-block;
+            margin-top: 14px;
+            color: #fff;
+            background: #e31837;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1 style="color: #e31837;">403 - Forbidden</h1>
+    <h2 style="margin-bottom: 15px;">Đã đăng nhập nhưng không có quyền</h2>
+    <p>Bạn không có đủ quyền hạn để truy cập vào tài nguyên này. Vui lòng liên hệ quản trị viên hoặc quay lại trang chủ.</p>
+    <a th:href="@{/home}">Quay về Trang chủ</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        :root {
+            --vj-red: #e31837;
+            --vj-yellow: #ffed00;
+            --vj-dark: #333;
+            --bg-body: #f4f7f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background-color: var(--bg-body); color: var(--vj-dark); }
+
+        .top-header { background: var(--vj-red); padding: 10px 50px; text-align: center; }
+        .vj-logo { height: 40px; }
+        
+        .container { max-width: 800px; margin: 40px auto; padding: 20px; }
+        
+        .page-title { font-size: 24px; font-weight: bold; color: var(--vj-red); margin-bottom: 30px; text-align: center; text-transform: uppercase;}
+        
+        .payment-box {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .order-summary {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+        }
+        
+        .order-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
+        .order-total { font-size: 24px; font-weight: bold; color: var(--vj-red); margin-top: 15px; padding-top: 15px; border-top: 2px dashed #ddd;}
+
+        .payment-methods { display: flex; flex-direction: column; gap: 15px; }
+        
+        .method-label {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .method-label:hover { border-color: #ccc; background: #fafafa; }
+        
+        .method-input { display: none; }
+        .method-input:checked + .method-label {
+            border-color: var(--vj-red);
+            background: #fffdf5;
+        }
+        .method-input:checked + .method-label .radio-custom {
+            border-color: var(--vj-red);
+        }
+        .method-input:checked + .method-label .radio-custom::after {
+            transform: scale(1);
+        }
+
+        .method-info { display: flex; align-items: center; gap: 15px; }
+        .method-icon {
+            width: 50px; height: 50px; object-fit: contain;
+        }
+        .method-name { font-weight: bold; font-size: 16px; }
+
+        .radio-custom {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            position: relative;
+        }
+        .radio-custom::after {
+            content: '';
+            position: absolute; top: 4px; left: 4px;
+            width: 12px; height: 12px;
+            background: var(--vj-red);
+            border-radius: 50%;
+            transform: scale(0);
+            transition: 0.2s;
+        }
+
+        .btn-pay {
+            display: block; width: 100%;
+            background: var(--vj-yellow); color: var(--vj-red);
+            border: none; padding: 18px;
+            border-radius: 8px; font-weight: bold; font-size: 18px;
+            cursor: pointer; margin-top: 30px; text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(255, 237, 0, 0.4);
+            transition: 0.3s;
+        }
+        .btn-pay:hover { background: #e6d500; transform: translateY(-2px); }
+        
+        .qr-demo {
+            display: none; text-align: center; margin-top: 20px; padding: 20px; background: #fff; border: 1px dashed #ccc; border-radius: 8px;
+        }
+        .method-input[value="Momo"]:checked ~ .qr-demo.momo { display: block; }
+        .method-input[value="Bank"]:checked ~ .qr-demo.bank { display: block; }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-header" style="height: 50px;">
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">Payment Selection</h1>
+
+        <div class="payment-box">
+            <div class="order-summary">
+                <div class="order-row">
+                    <span>Booking ID</span>
+                    <strong th:text="${'#' + booking.bookingId}">#12345</strong>
+                </div>
+                <div class="order-row">
+                    <span>Status</span>
+                    <strong style="color: #f39c12;">Pending Payment</strong>
+                </div>
+                <div class="order-total order-row">
+                    <span>Total Amount</span>
+                    <span th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT') + ' VND'}">2,400,000 VND</span>
+                </div>
+            </div>
+
+            <form th:action="@{/booking/pay}" method="post" id="paymentForm">
+                <input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+                
+                <h3 style="margin-bottom: 15px;">Select Payment Method</h3>
+                
+                <div class="payment-methods">
+                    <!-- Momo -->
+                    <div>
+                        <input type="radio" name="paymentMethod" value="Momo" id="pay-momo" class="method-input" checked>
+                        <label for="pay-momo" class="method-label">
+                            <div class="method-info">
+                                <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo" class="method-icon">
+                                <div class="method-name">MoMo E-Wallet</div>
+                            </div>
+                            <div class="radio-custom"></div>
+                        </label>
+                        <div class="qr-demo momo">
+                            <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MOMO-PAY-' + ${booking.bookingId}" alt="MoMo QR">
+                            <p style="margin-top: 10px; color:#666; font-size:14px;">Scan with MoMo App to pay</p>
+                        </div>
+                    </div>
+
+                    <!-- Bank Transfer -->
+                    <div>
+                        <input type="radio" name="paymentMethod" value="Bank" id="pay-bank" class="method-input">
+                        <label for="pay-bank" class="method-label">
+                            <div class="method-info">
+                                <img src="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" alt="Bank" class="method-icon" style="padding: 5px;">
+                                <div class="method-name">Bank Transfer (VietQR)</div>
+                            </div>
+                            <div class="radio-custom"></div>
+                        </label>
+                        <div class="qr-demo bank">
+                            <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=VIETQR-PAY-' + ${booking.bookingId}" alt="VietQR">
+                            <p style="margin-top: 10px; color:#666; font-size:14px;">Scan with any Banking App (Napas247)</p>
+                            <div style="margin-top: 15px; text-align: left; background: #f9f9f9; padding: 10px; font-size: 13px;">
+                                <div><b>Bank:</b> Vietcombank</div>
+                                <div><b>Account:</b> 123456789</div>
+                                <div><b>Name:</b> FLYPREMIUM JSC</div>
+                                <div><b>Content:</b> PAY BID <span th:text="${booking.bookingId}"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Credit Card -->
+                    <div>
+                        <input type="radio" name="paymentMethod" value="Card" id="pay-card" class="method-input">
+                        <label for="pay-card" class="method-label">
+                            <div class="method-info">
+                                <img src="https://cdn-icons-png.flaticon.com/512/2695/2695969.png" alt="Card" class="method-icon" style="padding: 5px;">
+                                <div class="method-name">Credit / Debit Card (Visa, Mastercard)</div>
+                            </div>
+                            <div class="radio-custom"></div>
+                        </label>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-pay" onclick="this.innerHTML='<i class=\'fas fa-spinner fa-spin\'></i> Processing...';">Confirm Payment</button>
+            </form>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a th:href="@{/booking/trips}" style="color: #666; text-decoration: none;"><i class="fas fa-arrow-left"></i> Pay Later (Go to My Trips)</a>
+        </div>
+    </div>
+
+</body>
+</html>

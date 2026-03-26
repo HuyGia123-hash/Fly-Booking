@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Trips | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e31837;
+            --secondary: #1a1a2e;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: #2d3436; }
+
+        header {
+            padding: 20px 50px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; color: var(--secondary); text-decoration: none; }
+        .logo span { color: var(--primary); }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        h1 { margin-bottom: 30px; font-size: 28px; color: var(--secondary); }
+
+        .trip-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 80px 1fr 120px 250px;
+            align-items: center;
+            box-shadow: var(--shadow);
+            transition: 0.3s;
+        }
+        .trip-card:hover { transform: scale(1.02); }
+
+        .booking-id { font-weight: 700; color: var(--text-light); font-size: 14px; }
+        .flight-info { display: flex; align-items: center; gap: 20px; }
+        .route-text { font-weight: 600; font-size: 16px; }
+        .date-text { font-size: 12px; color: #636e72; }
+
+        .status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            width: fit-content;
+        }
+        .status-paid { background: #dff9fb; color: #0984e3; }
+        .status-unpaid { background: #ffeaa7; color: #d63031; }
+
+        .btn-view {
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: var(--white);
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a th:href="@{/home}" class="logo">Fly<span>Premium</span></a>
+        <nav th:if="${#authentication.principal != null}" style="display: flex; gap: 20px;">
+            <a th:href="@{/home}" style="text-decoration: none; color: var(--text-main); font-weight: 600;">Search</a>
+            <a th:href="@{/logout}" style="text-decoration: none; color: var(--primary); font-weight: 600;">Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>My Recent Journeys</h1>
+
+        <div th:if="${bookings == null || bookings.isEmpty()}" style="text-align: center; padding: 50px;">
+            <h3>No trips found yet.</h3>
+            <p>Start your journey by searching for a flight!</p>
+            <a th:href="@{/home}" class="btn-view" style="display: inline-block; margin-top: 20px;">Book Now</a>
+        </div>
+
+        <div th:each="booking : ${bookings}" class="trip-card">
+            <div class="booking-id" th:text="'#' + ${booking.bookingId}">#12345</div>
+            
+            <div class="flight-info">
+                <div style="font-size: 24px;">✈</div>
+                <div>
+                    <div class="route-text" th:text="${booking.tickets[0].flight.route.departureAirport.city + ' → ' + booking.tickets[0].flight.route.arrivalAirport.city}">SGN → HAN</div>
+                    <div class="date-text" th:text="${#temporals.format(booking.tickets[0].flight.departureTime, 'dd MMM yyyy, HH:mm')}">01 Apr 2026, 08:00</div>
+                </div>
+            </div>
+
+            <div class="status-box">
+                <div th:class="${booking.paymentStatus == 'Paid' ? 'status status-paid' : 'status status-unpaid'}"
+                     th:text="${booking.paymentStatus}">Unpaid</div>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <a th:href="@{/booking/confirmation(bookingId=${booking.bookingId})}" class="btn-view">Ticket</a>
+                <a th:href="@{/complaint/new(flightId=${booking.tickets[0].flight.flightId})}" 
+                   class="btn-view" style="background: #f1f2f6; color: #636e72;">Complain</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

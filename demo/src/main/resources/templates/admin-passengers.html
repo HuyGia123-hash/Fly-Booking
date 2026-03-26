@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Passenger Management | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e31837;
+            --secondary: #1a1a2e;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border: #e9edf0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); }
+
+        header {
+            padding: 20px 50px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 16px;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; color: var(--secondary); text-decoration: none; }
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { color: var(--text-main); text-decoration: none; font-weight: 600; }
+        .nav-links a.active { color: var(--primary); }
+        .nav-links a:hover { color: var(--primary); }
+
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        h1 { margin-bottom: 20px; font-size: 28px; color: var(--secondary); }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .search input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.25s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(227, 24, 55, 0.2); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { color: var(--text-light); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+        td { font-size: 14px; }
+
+        .actions a { color: var(--primary); font-weight: 700; text-decoration: none; }
+        .actions a:hover { text-decoration: underline; }
+
+        .empty {
+            padding: 30px 0;
+            text-align: center;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+<header>
+    <a th:href="@{/admin/home}" class="logo">Fly<span>Premium</span></a>
+    <div class="nav-links">
+        <a th:href="@{/admin/home}">Dashboard</a>
+        <a th:href="@{/admin/passengers}" class="active">Passengers</a>
+        <a th:href="@{/admin/flights}">Flights</a>
+        <a th:href="@{/admin/complaints}">Complaints</a>
+        <a th:href="@{/admin/crew-schedule}">Crew Schedule</a>
+        <a th:href="@{/logout}" style="color: var(--primary);">Logout</a>
+    </div>
+</header>
+
+<div class="container">
+    <h1>Quản lý hành khách</h1>
+    <div th:if="${error != null}" style="margin-bottom: 12px; color: #d63031; font-weight: 700;" th:text="${error}"></div>
+
+    <div class="card">
+        <div class="toolbar">
+            <form class="search" th:action="@{/admin/passengers}" method="get">
+                <input type="text" name="q" placeholder="Tìm kiếm theo username, họ tên, email, số điện thoại..."
+                       th:value="${q}">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <div style="color: var(--text-light); font-weight: 700;">
+                <span th:text="${passengers != null ? passengers.size() : 0}">0</span> passengers
+            </div>
+        </div>
+
+        <div th:if="${passengers == null || passengers.isEmpty()}" class="empty">
+            No passengers found.
+        </div>
+
+        <div th:if="${passengers != null && !passengers.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Full name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${passengers}">
+                    <td th:text="${p.userId}">1</td>
+                    <td th:text="${p.username}">user</td>
+                    <td th:text="${p.fullName}">Full name</td>
+                    <td th:text="${p.email}">email</td>
+                    <td th:text="${p.phone}">phone</td>
+                    <td class="actions">
+                        <a th:href="@{'/admin/passengers/' + ${p.userId} + '/tickets'}">View tickets</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination Controls -->
+            <div th:if="${passengerPage != null and passengerPage.totalPages > 1}" 
+                 style="display: flex; justify-content: center; gap: 10px; margin-top: 25px;">
+                <a th:if="${passengerPage.hasPrevious()}" 
+                   th:href="@{/admin/passengers(q=${q}, page=${passengerPage.number - 1})}" 
+                   class="btn" style="background: #eee; color: var(--text-main); text-decoration: none;">Previous</a>
+                
+                <span th:each="i : ${#numbers.sequence(0, passengerPage.totalPages - 1)}">
+                    <a th:href="@{/admin/passengers(q=${q}, page=${i})}"
+                       th:text="${i + 1}"
+                       class="btn"
+                       th:style="${i == passengerPage.number} ? 'background: var(--primary); color: white; text-decoration: none;' : 'background: #eee; color: var(--text-main); text-decoration: none;'">1</a>
+                </span>
+
+                <a th:if="${passengerPage.hasNext()}" 
+                   th:href="@{/admin/passengers(q=${q}, page=${passengerPage.number + 1})}" 
+                   class="btn" style="background: #eee; color: var(--text-main); text-decoration: none;">Next</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

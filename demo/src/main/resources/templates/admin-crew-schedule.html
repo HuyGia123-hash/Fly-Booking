@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Crew Schedule | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e31837;
+            --secondary: #1a1a2e;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border: #e9edf0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); }
+
+        header {
+            padding: 20px 50px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 16px;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; color: var(--secondary); text-decoration: none; }
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { color: var(--text-main); text-decoration: none; font-weight: 600; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a.active { color: var(--primary); }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        h1 { margin-bottom: 20px; font-size: 28px; color: var(--secondary); }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            outline: none;
+        }
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            transition: 0.25s;
+        }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(227, 24, 55, 0.2); }
+
+        .crew-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .crew-table th, .crew-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .crew-table th {
+            color: var(--text-light);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .flight-mini {
+            font-weight: 900;
+        }
+        .subtle { color: var(--text-light); font-weight: 700; font-size: 12px; margin-top: 4px; }
+
+        .assign-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 140px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .assign-form { grid-template-columns: 1fr; }
+        }
+
+        .empty { padding: 30px 0; text-align: center; color: var(--text-light); font-weight: 700; }
+    </style>
+</head>
+<body>
+<header>
+    <a th:href="@{/admin/home}" class="logo">Fly<span>Premium</span></a>
+    <div class="nav-links">
+        <a th:href="@{/admin/passengers}">Passengers</a>
+        <a th:href="@{/admin/flights}">Flights</a>
+        <a th:href="@{/admin/complaints}">Complaints</a>
+        <a th:href="@{/admin/crew-schedule}" class="active">Crew Schedule</a>
+        <a th:href="@{/logout}" style="color: var(--primary);">Logout</a>
+    </div>
+</header>
+
+<div class="container">
+    <h1>Sắp xếp cơ trưởng & tiếp tân theo máy bay/thời gian bay</h1>
+
+    <div class="card" style="margin-bottom: 18px;">
+        <div class="grid-2">
+            <div>
+                <div style="font-weight: 900; color: var(--secondary); margin-bottom: 10px;">Add Captain</div>
+                <form th:action="@{/admin/crew-members/add}" method="post">
+                    <input type="hidden" name="memberType" value="CAPTAIN"/>
+                    <div class="form-row">
+                        <input type="text" name="fullName" placeholder="Captain name" required/>
+                        <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Add</button>
+                    </div>
+                </form>
+                <div class="subtle" style="margin-top: 10px;">
+                    Total captains: <span th:text="${captains != null ? captains.size() : 0}">0</span>
+                </div>
+            </div>
+            <div>
+                <div style="font-weight: 900; color: var(--secondary); margin-bottom: 10px;">Add Receptionist</div>
+                <form th:action="@{/admin/crew-members/add}" method="post">
+                    <input type="hidden" name="memberType" value="RECEPTIONIST"/>
+                    <div class="form-row">
+                        <input type="text" name="fullName" placeholder="Receptionist name" required/>
+                        <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Add</button>
+                    </div>
+                </form>
+                <div class="subtle" style="margin-top: 10px;">
+                    Total receptionists: <span th:text="${receptionists != null ? receptionists.size() : 0}">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div th:if="${flights == null || flights.isEmpty()}" class="empty">
+            No flights found.
+        </div>
+
+        <div th:if="${flights != null && !flights.isEmpty()}">
+            <table class="crew-table">
+                <thead>
+                <tr>
+                    <th>Flight</th>
+                    <th>Time</th>
+                    <th>Assign</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="flight : ${flights}">
+                    <td>
+                        <div class="flight-mini" th:text="${flight.flightNumber}">VJ120</div>
+                        <div class="subtle"
+                             th:text="${flight.route != null ? (flight.route.departureAirport.city + ' → ' + flight.route.arrivalAirport.city) : ''}">
+                            SGN → HAN
+                        </div>
+                        <div class="subtle" th:text="${flight.airplane != null ? 'Plane: ' + flight.airplane.model : ''}">A320</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 900; color: var(--secondary);">
+                            <span th:text="${#temporals.format(flight.departureTime,'HH:mm')}">08:00</span>
+                            -
+                            <span th:text="${#temporals.format(flight.arrivalTime,'HH:mm')}">10:10</span>
+                        </div>
+                        <div class="subtle"
+                             th:text="${#temporals.format(flight.departureTime,'dd MMM yyyy')}">
+                            01 Apr 2026
+                        </div>
+
+                        <div class="subtle" style="margin-top: 10px;" th:if="${assignmentsByFlightId[flight.flightId] != null}">
+                            Current:
+                            <span th:text="${assignmentsByFlightId[flight.flightId].captain != null ? assignmentsByFlightId[flight.flightId].captain.fullName : '-'}">Captain</span>
+                            /
+                            <span th:text="${assignmentsByFlightId[flight.flightId].receptionist != null ? assignmentsByFlightId[flight.flightId].receptionist.fullName : '-'}">Receptionist</span>
+                        </div>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/crew-schedule/assign}" method="post" class="assign-form">
+                            <input type="hidden" name="flightId" th:value="${flight.flightId}"/>
+
+                            <select name="captainId" required>
+                                <option value="" disabled selected>Select captain</option>
+                                <option th:each="cap : ${captains}"
+                                        th:value="${cap.crewMemberId}"
+                                        th:selected="${assignmentsByFlightId[flight.flightId] != null and assignmentsByFlightId[flight.flightId].captain != null and assignmentsByFlightId[flight.flightId].captain.crewMemberId == cap.crewMemberId}"
+                                        th:text="${cap.fullName}">
+                                    Captain
+                                </option>
+                            </select>
+
+                            <select name="receptionistId" required>
+                                <option value="" disabled selected>Select receptionist</option>
+                                <option th:each="rec : ${receptionists}"
+                                        th:value="${rec.crewMemberId}"
+                                        th:selected="${assignmentsByFlightId[flight.flightId] != null and assignmentsByFlightId[flight.flightId].receptionist != null and assignmentsByFlightId[flight.flightId].receptionist.crewMemberId == rec.crewMemberId}"
+                                        th:text="${rec.fullName}">
+                                    Receptionist
+                                </option>
+                            </select>
+
+                            <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 14px; color: var(--text-light); font-weight: 700; font-size: 13px;">
+                Note: Assignments are based on each flight's departure/arrival time and its airplane.
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

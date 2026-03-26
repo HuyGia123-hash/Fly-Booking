@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add-ons | FlyPremium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        :root {
+            --vj-red: #e31837;
+            --vj-yellow: #ffed00;
+            --vj-dark: #333;
+            --bg-body: #dcddde;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background-color: var(--bg-body); color: var(--vj-dark); overflow-x: hidden; overflow-y: scroll; }
+
+        /* Top Bar */
+        .top-header { background: var(--vj-red); padding: 10px 50px; }
+        .vj-logo { height: 40px; }
+
+        /* Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
+            padding: 30px 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .addons-list-title {
+            color: #4a8b2c;
+            font-size: 20px;
+            font-style: italic;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* Addon items */
+        .addon-item {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .addon-item:hover { background: #f9f9f9; transform: translateY(-2px); }
+
+        .addon-icon {
+            width: 50px;
+            height: 50px;
+            background: #e8e8e8;
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 20px;
+        }
+
+        .addon-item.completed { border-left: 4px solid #61b329; }
+        
+        .addon-details { flex-grow: 1; }
+        .addon-title { font-weight: bold; font-size: 16px; margin-bottom: 5px; }
+        .addon-subtitle { font-size: 13px; color: #777; }
+        
+        .addon-routes { display: flex; gap: 40px; margin-top: 10px; font-size: 13px; }
+        .route-leg { display: flex; align-items: center; gap: 5px; }
+
+        .addon-price {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--vj-red);
+            margin-right: 20px;
+        }
+
+        .addon-arrow { font-size: 20px; color: #ccc; }
+
+        /* Sidebar */
+        .reservation-info {
+            background: #e9ebee;
+            border: 1px solid #ddd;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            font-size: 13px;
+        }
+        .res-header { background: var(--vj-red); color: #fff; padding: 12px; font-weight: bold; font-size: 16px; text-transform: uppercase;}
+        .res-btn-passenger { background: #ddd; padding: 10px; text-align: center; border-bottom: 1px solid #ccc; font-weight: bold;}
+        
+        .res-flight-card { background: #e9ebee; padding: 15px; border-bottom: 1px solid #ddd; }
+        .res-flight-title { color: var(--vj-red); font-weight: bold; font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        
+        .res-row { display: flex; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #dfdfdf;}
+        
+        .res-total-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: #fff;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 99;
+        }
+        .btn-back { background: #ddd; border: none; padding: 10px 30px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .total-price-text { font-size: 24px; font-weight: bold; margin-left: auto; margin-right: 30px;}
+        .btn-continue { background: var(--vj-yellow); color: var(--vj-red); border: none; padding: 15px 40px; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; }
+
+        /* Side Panel (Slide-out) */
+        .side-panel {
+            position: fixed;
+            top: 0; right: -500px;
+            width: 450px; height: 100vh;
+            background: #fff;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        .side-panel.open { right: 0; box-shadow: -100px 0 0 rgba(0,0,0,0.5); }
+        
+        .panel-header {
+            background: var(--vj-yellow);
+            color: var(--vj-red);
+            padding: 15px;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-transform: uppercase;
+        }
+        .close-panel { cursor: pointer; font-size: 20px; color: var(--vj-dark);}
+        
+        .panel-tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+        }
+        .panel-tab {
+            flex: 1; padding: 15px; text-align: center; font-weight: bold; font-size: 14px; color: #777;
+            cursor: pointer; border-bottom: 3px solid transparent;
+        }
+        .panel-tab.active { color: var(--vj-red); border-bottom-color: var(--vj-red); }
+        
+        .panel-content { flex: 1; overflow-y: auto; padding: 20px; background: #f9f9f9; }
+        
+        .panel-footer {
+            background: var(--vj-red);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+        }
+        .panel-footer-price { font-size: 18px; font-weight: bold; }
+        .btn-confirm-addon { background: var(--vj-yellow); color: var(--vj-red); border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+
+        /* Specialized Addon Content: Seats */
+        .seat-map-wrapper { display: flex; justify-content: center; }
+        .seat-grid { display: grid; gap: 8px; }
+        .seat { width: 35px; height: 35px; border-radius: 8px; border: 1px solid #ddd; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer;}
+        .seat:hover { border-color: var(--vj-red); }
+        .seat.selected { background: var(--vj-red); color: #fff; border-color: var(--vj-red); }
+        .seat.premium { border-color: #f29400; background: #fffdf5; }
+        
+        /* Specialized Addon Content: Baggage */
+        .baggage-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .baggage-card { 
+            background: #fff; border: 2px solid #eee; border-radius: 8px; padding: 15px; 
+            text-align: center; cursor: pointer; transition: 0.2s;
+        }
+        .baggage-card.selected { border-color: #61b329; background: #f4fbf0; }
+        .baggage-card img { width: 40px; margin-bottom: 10px; }
+        .baggage-weight { font-weight: bold; font-size: 14px; margin-bottom: 5px;}
+        .baggage-price { color: var(--vj-red); font-size: 13px; font-weight: bold; }
+
+        .overlay.active { display: block; opacity: 1; pointer-events: auto; }
+        
+        .passenger-banner {
+            background: var(--vj-red); color: white; padding: 10px; text-align: center; margin-bottom: 15px; border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header" style="height: 50px;">
+    </div>
+
+    <div class="main-container">
+        <!-- Main Area -->
+        <div class="addons-list">
+            <div class="addons-list-title">Don't forget to buy baggage, meals, select seats and more...</div>
+            
+            <!-- SEAT -->
+            <div class="addon-item" onclick="openPanel('seatPanel')">
+                <div class="addon-icon"></div>
+                <div class="addon-details">
+                    <div class="addon-title">Book your seat</div>
+                    <div class="addon-subtitle">Please select your preferable seat</div>
+                    <div class="addon-routes">
+                        <div class="route-leg" th:text="${flight.route.departureAirport.airportCode + ' → ' + flight.route.arrivalAirport.airportCode}">SGN → HAN</div>
+                        <div class="route-leg" th:if="${returnFlight != null}" th:text="${returnFlight.route.departureAirport.airportCode + ' → ' + returnFlight.route.arrivalAirport.airportCode}">HAN → SGN</div>
+                    </div>
+                </div>
+                <div class="addon-price" id="seatTotalDisp">0 VND</div>
+                <i class="fas fa-chevron-right addon-arrow"></i>
+            </div>
+
+            <!-- BAGGAGE -->
+            <div class="addon-item" onclick="openPanel('baggagePanel')">
+                <div class="addon-icon"></div>
+                <div class="addon-details">
+                    <div class="addon-title" style="text-transform: uppercase;">Select your baggage/Transit service</div>
+                    <div class="addon-subtitle">Select your best package</div>
+                    <div class="addon-routes">
+                        <div class="route-leg">
+                            <span th:text="${flight.route.departureAirport.airportCode + ' → ' + flight.route.arrivalAirport.airportCode}">SGN → HAN</span><br>
+                            <span style="color:#61b329; font-size: 11px;" id="depBagDisp">Included</span>
+                        </div>
+                        <div class="route-leg" th:if="${returnFlight != null}">
+                            <span th:text="${returnFlight.route.departureAirport.airportCode + ' → ' + returnFlight.route.arrivalAirport.airportCode}">HAN → SGN</span><br>
+                            <span style="color:#61b329; font-size: 11px;" id="retBagDisp">Included</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="addon-price" id="baggageTotalDisp">0 VND</div>
+                <i class="fas fa-chevron-right addon-arrow"></i>
+            </div>
+            
+            <!-- MEALS -->
+            <div class="addon-item" onclick="openPanel('mealPanel')">
+                <div class="addon-icon"></div>
+                <div class="addon-details">
+                    <div class="addon-title">Hot meals</div>
+                    <div class="addon-subtitle" style="color:var(--vj-red); font-weight:bold;">jet café</div>
+                    <div class="addon-routes">
+                        <div class="route-leg" th:text="${flight.route.departureAirport.airportCode + ' → ' + flight.route.arrivalAirport.airportCode}">SGN → HAN</div>
+                        <div class="route-leg" th:if="${returnFlight != null}" th:text="${returnFlight.route.departureAirport.airportCode + ' → ' + returnFlight.route.arrivalAirport.airportCode}">HAN → SGN</div>
+                    </div>
+                </div>
+                <div class="addon-price" id="mealTotalDisp">0 VND</div>
+                <i class="fas fa-chevron-right addon-arrow"></i>
+            </div>
+
+            <!-- OTHER ADDONS -->
+            <div class="addon-item" style="opacity:0.7;">
+                <div class="addon-icon"></div>
+                <div class="addon-details">
+                    <div class="addon-title">Airport Pickup Taxi</div>
+                </div>
+                <div class="addon-price">0 VND</div>
+                <i class="fas fa-chevron-right addon-arrow"></i>
+            </div>
+            
+            <div class="addon-item" style="opacity:0.7;">
+                <div class="addon-icon"></div>
+                <div class="addon-details">
+                    <div class="addon-title">Vietjet Travel Safe Insurance</div>
+                </div>
+                <div class="addon-price">0 VND</div>
+                <i class="fas fa-chevron-right addon-arrow"></i>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="reservation-sidebar">
+            <div class="reservation-info">
+                <div class="res-header">RESERVATION INFO</div>
+                <div class="res-btn-passenger">Passenger information</div>
+                
+                <div class="res-flight-card">
+                    <div class="res-flight-title">
+                        <span><i class="fas fa-plane-departure" style="margin-right: 5px;"></i> Departure flight</span> 
+                        <span id="depBasePrice" th:text="${#numbers.formatDecimal(flight.basePrice, 0, 'COMMA', 0, 'POINT')}">2,149,000</span>
+                    </div>
+                    <div class="res-row">
+                        <b th:text="${flight.route.departureAirport.city + ' ✈ ' + flight.route.arrivalAirport.city}">Ho Chi Minh ✈ Ha Noi</b>
+                    </div>
+                    <div style="font-size: 11px; margin-bottom: 10px;" th:text="${#temporals.format(flight.departureTime, 'EEE, dd/MM/yyyy | HH:mm')} + ' - ' + ${#temporals.format(flight.arrivalTime, 'HH:mm')}">Thu, 09/04 | 06:05 - 08:15</div>
+                    
+                    <div class="res-row"><span>Price</span> <span th:text="${#numbers.formatDecimal(flight.basePrice, 0, 'COMMA', 0, 'POINT')}">2,149,000</span></div>
+                    <div class="res-row"><span>Taxes and fees</span> <span>583,000</span></div>
+                    <div class="res-row" style="color:var(--vj-red); font-weight:bold;"><span>Add-on</span> <span id="depAddonVal">0</span></div>
+                </div>
+
+                <div class="res-flight-card" th:if="${returnFlight != null}">
+                    <div class="res-flight-title">
+                        <span><i class="fas fa-plane-arrival" style="margin-right: 5px;"></i> Return flight</span> 
+                        <span id="retBasePrice" th:text="${#numbers.formatDecimal(returnFlight.basePrice, 0, 'COMMA', 0, 'POINT')}">1,933,000</span>
+                    </div>
+                    <div class="res-row">
+                        <b th:text="${returnFlight.route.departureAirport.city + ' ✈ ' + returnFlight.route.arrivalAirport.city}">Ha Noi ✈ Ho Chi Minh</b>
+                    </div>
+                    <div style="font-size: 11px; margin-bottom: 10px;" th:text="${#temporals.format(returnFlight.departureTime, 'EEE, dd/MM/yyyy | HH:mm')} + ' - ' + ${#temporals.format(returnFlight.arrivalTime, 'HH:mm')}">Wed, 13/05 | 08:10 - 10:20</div>
+                    
+                    <div class="res-row"><span>Price</span> <span th:text="${#numbers.formatDecimal(returnFlight.basePrice, 0, 'COMMA', 0, 'POINT')}">1,933,000</span></div>
+                    <div class="res-row"><span>Taxes and fees</span> <span>583,000</span></div>
+                    <div class="res-row" style="color:var(--vj-red); font-weight:bold;"><span>Add-on</span> <span id="retAddonVal">0</span></div>
+                </div>
+            </div>
+            <div style="height: 100px;"></div>
+        </aside>
+    </div>
+
+    <!-- Sticky Bottom Bar -->
+    <div class="res-total-bar">
+        <button class="btn-back" onclick="window.history.back()">Back</button>
+        <div style="text-align: right;">
+            <div style="font-size: 12px;">Total</div>
+            <div class="total-price-text" id="finalTotalDisp">0 VND</div>
+        </div>
+        
+        <form th:action="@{/booking/confirm}" method="post" id="finalForm">
+            <!-- Hidden inputs from passenger-info that were collected -->
+            <input type="hidden" name="flightId" th:value="${flight.flightId}">
+            <input type="hidden" name="returnFlightId" th:value="${returnFlight != null ? returnFlight.flightId : ''}">
+            
+            <input type="hidden" name="passengerName" th:value="${ticket.passengerName}">
+            <input type="hidden" name="passengerType" th:value="${ticket.passengerType}">
+            <input type="hidden" name="passportNumber" th:value="${ticket.passportNumber}">
+            <input type="hidden" name="ticketClass" th:value="${ticket.ticketClass}">
+            <input type="hidden" name="promoCode" th:value="${promoCode}">
+            
+            <!-- Hidden inputs mapped below -->
+            <input type="hidden" name="seatNumber" id="seatNumberInput" value="">
+            <input type="hidden" name="seatFee" id="seatFeeInput" value="0">
+            <input type="hidden" name="extraBaggage" id="extraBaggageInput" value="0">
+            <input type="hidden" name="mealService" id="mealServiceInput" value="false">
+            
+            <button type="submit" class="btn-continue" id="globalConfirmBtn">Continue</button>
+        </form>
+    </div>
+
+
+    <div class="overlay" id="overlay" onclick="closePanels()"></div>
+
+    <!-- SEAT PANEL -->
+    <div class="side-panel" id="seatPanel">
+        <div class="panel-header">
+            <span>Select Your Seat</span>
+            <i class="fas fa-times close-panel" onclick="closePanels()"></i>
+        </div>
+        <div class="panel-tabs">
+            <div class="panel-tab active">Departure flight</div>
+            <div th:if="${returnFlight != null}" class="panel-tab">Return flight</div>
+        </div>
+        <div class="panel-content">
+            <div class="passenger-banner">
+                <div th:text="${ticket.passengerType} + ' - ' + ${ticket.passengerName}">Adult - AD AD</div>
+                <div style="font-size: 12px; margin-top:5px;" th:text="${flight.route.departureAirport.airportCode + ' - ' + flight.route.arrivalAirport.airportCode}">SGN - HAN</div>
+            </div>
+            
+            <div class="seat-map-wrapper">
+                <div class="seat-grid" id="depSeatGrid"></div>
+            </div>
+        </div>
+        <div class="panel-footer">
+            <div class="panel-footer-info">
+                <div style="font-size: 12px; font-weight:normal;">Seat</div>
+                <div class="panel-footer-price"><span id="seatPanelPrice">0</span> VND</div>
+            </div>
+            <button class="btn-confirm-addon" onclick="confirmSeat()">Confirm</button>
+        </div>
+    </div>
+
+    <!-- BAGGAGE PANEL -->
+    <div class="side-panel" id="baggagePanel">
+        <div class="panel-header" style="background:#4a8b2c; color:white;">
+            <span>Select Your Baggage/Transit Service</span>
+            <i class="fas fa-times close-panel" style="color:white;" onclick="closePanels()"></i>
+        </div>
+        <div class="panel-tabs">
+            <div class="panel-tab active">Departure flight</div>
+            <div th:if="${returnFlight != null}" class="panel-tab">Return flight</div>
+        </div>
+        <div class="panel-content">
+            <div class="passenger-banner" style="background:var(--vj-red);">
+                <div th:text="${ticket.passengerType} + ' - ' + ${ticket.passengerName}">Adult - AD AD</div>
+                <div style="font-size: 12px; margin-top:5px;">You have purchased <span id="bagStateBanner">0kgs</span></div>
+            </div>
+            
+            <p style="color:#61b329; margin-bottom: 15px; font-size: 14px;"><i class="fas fa-info-circle"></i> Your fare class includes 7kg carry-on baggage</p>
+            
+            <h4 style="margin-bottom: 10px;">Choose more baggage</h4>
+            <div class="baggage-grid">
+                <div class="baggage-card" onclick="selectBag(0, 0, this)" style="border-color:#61b329; background: #f4fbf0;">
+                    <div style="margin-top:10px;">No Extra</div><div class="baggage-price">0 VND</div><i class="fas fa-check-circle" style="color:#61b329; margin-top:5px;"></i>
+                </div>
+                <div class="baggage-card" onclick="selectBag(15, 150000, this)">
+                    <div class="baggage-weight">15kgs</div><div class="baggage-price">150,000 VND</div><i class="fas fa-plus-circle" style="color:#61b329; margin-top:5px;"></i>
+                </div>
+                <div class="baggage-card" onclick="selectBag(20, 200000, this)">
+                    <div class="baggage-weight">20kgs</div><div class="baggage-price">200,000 VND</div><i class="fas fa-plus-circle" style="color:#61b329; margin-top:5px;"></i>
+                </div>
+                <div class="baggage-card" onclick="selectBag(30, 300000, this)">
+                    <div class="baggage-weight">30kgs</div><div class="baggage-price">300,000 VND</div><i class="fas fa-plus-circle" style="color:#61b329; margin-top:5px;"></i>
+                </div>
+                <!-- Extendable based on DB -->
+            </div>
+        </div>
+        <div class="panel-footer" style="background:var(--vj-red);">
+            <div class="panel-footer-info">
+                <div style="font-size: 14px; font-weight:normal;">Baggage Total</div>
+                <div class="panel-footer-price"><span id="bagPanelPrice">0</span> VND</div>
+            </div>
+            <button class="btn-confirm-addon" onclick="confirmBag()">Confirm</button>
+        </div>
+    </div>
+    
+    <!-- MEALS PANEL -->
+    <div class="side-panel" id="mealPanel">
+        <div class="panel-header" style="background:#f29400; color:white;">
+            <span>Hot Meals</span>
+            <i class="fas fa-times close-panel" style="color:white;" onclick="closePanels()"></i>
+        </div>
+        <div class="panel-content">
+            <div class="passenger-banner" style="background:var(--vj-red);">
+                <div th:text="${ticket.passengerType} + ' - ' + ${ticket.passengerName}"></div>
+            </div>
+            <div class="baggage-grid">
+                <div class="baggage-card" onclick="selectMeal(false, 0, this)" style="border-color:#61b329; background: #f4fbf0;">
+                    <div style="margin-top:10px;">No Meal</div><div class="baggage-price">0 VND</div>
+                </div>
+                <div class="baggage-card" onclick="selectMeal(true, 100000, this)">
+                    <div class="baggage-weight">Hot Meal Set</div><div class="baggage-price">100,000 VND</div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-footer" style="background:var(--vj-red);">
+            <div class="panel-footer-info">
+                <div style="font-size: 14px; font-weight:normal;">Meal Total</div>
+                <div class="panel-footer-price"><span id="mealPanelPrice">0</span> VND</div>
+            </div>
+            <button class="btn-confirm-addon" onclick="confirmMeal()">Confirm</button>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Basic variables
+        const baseDepPrice = /*[[${flight.basePrice}]]*/ 2149000;
+        const baseRetPrice = /*[[${returnFlight != null ? returnFlight.basePrice : 0}]]*/ 0;
+        const taxFee = 583000;
+        
+        let addonState = {
+            seatFee: 0,
+            seatNumber: '',
+            baggageFee: 0,
+            baggageWeight: 0,
+            mealFee: 0,
+            mealSelected: false
+        };
+        
+        let tempState = { ...addonState };
+
+        function updateTotals() {
+            let totalAddons = addonState.seatFee + addonState.baggageFee + addonState.mealFee;
+            let total = baseDepPrice + baseRetPrice + (taxFee * (baseRetPrice > 0 ? 2 : 1)) + totalAddons;
+            
+            document.getElementById('depAddonVal').innerText = totalAddons.toLocaleString();
+            if(document.getElementById('retAddonVal')) document.getElementById('retAddonVal').innerText = totalAddons.toLocaleString();
+            
+            document.getElementById('finalTotalDisp').innerText = total.toLocaleString() + ' VND';
+            
+            // Sync to form
+            document.getElementById('seatFeeInput').value = addonState.seatFee;
+            document.getElementById('seatNumberInput').value = addonState.seatNumber || "";
+            document.getElementById('extraBaggageInput').value = addonState.baggageWeight;
+            document.getElementById('mealServiceInput').value = addonState.mealSelected;
+        }
+
+        // --- Panel Controls ---
+        function openPanel(id) {
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById(id).classList.add('open');
+            tempState = { ...addonState }; // clone state
+        }
+        
+        function closePanels() {
+            document.getElementById('overlay').classList.remove('active');
+            document.querySelectorAll('.side-panel').forEach(p => p.classList.remove('open'));
+        }
+
+        // --- Seats ---
+        function initSeatMap() {
+            const grid = document.getElementById('depSeatGrid');
+            grid.style.gridTemplateColumns = "repeat(3, 35px) 40px repeat(3, 35px)";
+            
+            const bookedSeatsData = /*[[${depBookedSeats}]]*/ null;
+            const safeBookedSeats = bookedSeatsData || [];
+            
+            for (let r = 1; r <= 15; r++) {
+                for (let c = 0; c < 7; c++) {
+                    if (c === 3) {
+                        const aisle = document.createElement('div');
+                        aisle.innerText = r;
+                        aisle.style.display = 'flex'; aisle.style.alignItems = 'center'; aisle.style.justifyContent = 'center'; aisle.style.color = '#ccc'; aisle.style.fontSize='12px';
+                        grid.appendChild(aisle);
+                        continue;
+                    }
+                    const charCode = c < 3 ? 65 + c : 65 + c - 1;
+                    const seatName = r + String.fromCharCode(charCode);
+                    const seat = document.createElement('div');
+                    seat.className = 'seat';
+                    
+                    if (safeBookedSeats.includes(seatName)) {
+                        seat.innerText = 'X';
+                        seat.style.color = '#ccc';
+                        seat.style.cursor = 'not-allowed';
+                        seat.style.background = '#f9f9f9';
+                    } else {
+                        // Front rows premium
+                        if(r<=3) seat.classList.add('premium');
+                        seat.onclick = function() {
+                            document.querySelectorAll('.seat.selected').forEach(s => s.classList.remove('selected'));
+                            this.classList.add('selected');
+                            tempState.seatFee = (r<=3) ? 200000 : 80000;
+                            tempState.seatNumber = seatName;
+                            document.getElementById('seatPanelPrice').innerText = tempState.seatFee.toLocaleString();
+                        };
+                    }
+                    grid.appendChild(seat);
+                }
+            }
+        }
+        
+        function confirmSeat() {
+            addonState.seatFee = tempState.seatFee;
+            addonState.seatNumber = tempState.seatNumber;
+            document.getElementById('seatTotalDisp').innerText = addonState.seatFee.toLocaleString() + ' VND';
+            updateTotals();
+            closePanels();
+        }
+
+        // --- Baggage ---
+        function selectBag(weight, price, el) {
+            document.querySelectorAll('#baggagePanel .baggage-card').forEach(c => {
+                c.classList.remove('selected');
+                c.style.borderColor = '#eee';
+                c.style.background = '#fff';
+            });
+            el.classList.add('selected');
+            el.style.borderColor = '#61b329';
+            el.style.background = '#f4fbf0';
+            
+            tempState.baggageWeight = weight;
+            tempState.baggageFee = price;
+            document.getElementById('bagPanelPrice').innerText = price.toLocaleString();
+        }
+
+        function confirmBag() {
+            addonState.baggageWeight = tempState.baggageWeight;
+            addonState.baggageFee = tempState.baggageFee;
+            document.getElementById('baggageTotalDisp').innerText = addonState.baggageFee.toLocaleString() + ' VND';
+            const bagText = addonState.baggageWeight > 0 ? addonState.baggageWeight + 'kgs' : 'Included';
+            document.getElementById('depBagDisp').innerText = bagText;
+            document.getElementById('bagStateBanner').innerText = bagText;
+            updateTotals();
+            closePanels();
+        }
+        
+        // --- Meal ---
+        function selectMeal(selected, price, el) {
+            document.querySelectorAll('#mealPanel .baggage-card').forEach(c => {
+                c.classList.remove('selected');
+                c.style.borderColor = '#eee';
+                c.style.background = '#fff';
+            });
+            el.classList.add('selected');
+            el.style.borderColor = '#61b329';
+            el.style.background = '#f4fbf0';
+            
+            tempState.mealSelected = selected;
+            tempState.mealFee = price;
+            document.getElementById('mealPanelPrice').innerText = price.toLocaleString();
+        }
+
+        function confirmMeal() {
+            addonState.mealSelected = tempState.mealSelected;
+            addonState.mealFee = tempState.mealFee;
+            document.getElementById('mealTotalDisp').innerText = addonState.mealFee.toLocaleString() + ' VND';
+            updateTotals();
+            closePanels();
+        }
+
+        initSeatMap();
+        updateTotals();
+    </script>
+</body>
+</html>
